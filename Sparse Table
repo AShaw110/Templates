@@ -1,0 +1,23 @@
+struct SparseTable {
+    int n, LOG;
+    vector<vector<ll>> table;
+
+    ll merge(ll x, ll y) {
+        return max(x, y);
+    }
+
+    SparseTable(const vector<ll> &a) : n(size(a)), LOG(__lg(n)), table(n, vector<ll>(LOG + 1, -1)) { // Changed input to vector<ll>
+        for (int j = 0; j <= LOG; j++) {
+            for (int i = 0; i <= n - (1 << j); i++) {
+                if (j == 0) table[i][j] = a[i];
+                else table[i][j] = merge(table[i][j - 1], table[i + (1 << (j - 1))][j - 1]);
+            }
+        }
+    }
+
+    ll query(int l, int r) { 
+        if (l > r) return -INF;
+        int j = __lg(r - l + 1);
+        return merge(table[l][j], table[r - (1 << j) + 1][j]);
+    }
+};
